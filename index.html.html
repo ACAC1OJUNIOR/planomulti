@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PlanoMulti – protótipo</title>
+<style>
+:root{--bg:#f4f7f3;--surface:#fff;--text:#14261f;--muted:#53665e;--primary:#0f5c43;--on-primary:#fff;--accent:#1f5fa8;--border:#d3ddd6;--chip:#e6efe8;--note:#fff4d6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1814;--surface:#16251f;--text:#e8f1ec;--muted:#9db3a9;--primary:#4cc39a;--on-primary:#0b1a14;--accent:#7db4ee;--border:#2b4137;--chip:#1f3329;--note:#3a3217;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1814;--surface:#16251f;--text:#e8f1ec;--muted:#9db3a9;--primary:#4cc39a;--on-primary:#0b1a14;--accent:#7db4ee;--border:#2b4137;--chip:#1f3329;--note:#3a3217;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Trebuchet MS",Verdana,sans-serif;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+header h1{margin:0;font-size:28px}
+header p{margin:4px 0 16px;color:var(--muted)}
+nav{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto}
+nav button{flex:1;min-width:84px;padding:10px 8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:12px;font:inherit;font-size:14px;cursor:pointer}
+nav button[aria-current="step"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:700}
+nav button:disabled{opacity:.45;cursor:not-allowed}
+h2{margin:0 0 4px;font-size:22px}
+.sub{margin:0 0 16px;color:var(--muted)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+textarea{min-height:84px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 16px;border-radius:999px;border:2px solid var(--border);background:var(--chip);color:var(--text);font:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:700}
+.btn{margin-top:20px;padding:13px 22px;border:0;border-radius:12px;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.alt{background:var(--chip);color:var(--text);border:1px solid var(--border);margin-right:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{background:var(--note);border-radius:10px;padding:10px 14px;margin-top:16px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
+.badge{background:var(--accent);color:var(--on-primary);border-radius:8px;padding:2px 10px;font-weight:700}
+.card h3{margin:8px 0}
+.card p{margin:6px 0}
+.card ol{margin:6px 0;padding-left:22px}
+.mat{color:var(--muted);font-size:14px}
+.row{display:flex;gap:10px;align-items:end}
+.row>div{flex:1}
+.row>div.sm{flex:0 0 96px}
+.rm{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+.tut{border-left:6px solid var(--primary)}
+section[hidden]{display:none}
+#toast{margin-top:12px;color:var(--primary);font-weight:700;min-height:1.4em}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#999}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🌿 PlanoMulti</h1><p>Protótipo de demonstração para turmas multisséries (1º ao 5º ano).</p></header>
+<nav aria-label="Etapas">
+<button data-s="1">1 · Tema</button><button data-s="2">2 · Plano</button><button data-s="3">3 · Ajustar</button><button data-s="4">4 · Exportar</button>
+</nav>
+
+<section id="s1">
+<h2>O que a turma vai estudar?</h2>
+<p class="sub">Informe o tema e marque os anos presentes na sala.</p>
+<label for="th">Escolha um tema pronto</label><select id="th"><option value="ciencias">Ciências: Rios da Amazônia</option><option value="mat">Matemática: Frutas da Amazônia</option><option value="port">Língua Portuguesa: Histórias da comunidade</option></select>
+<label for="disc">Disciplina</label><input id="disc" value="Ciências">
+<label for="tema">Tema da semana</label><input id="tema" value="Rios da Amazônia: o caminho da água">
+<label>Anos presentes na turma</label>
+<div class="chips" id="chips"></div>
+<button class="btn" id="gen">Gerar plano →</button>
+<div class="note"><b>Protótipo de demonstração:</b> nesta versão, os planos vêm de 3 temas prontos (Ciências, Matemática e Língua Portuguesa). Na versão final, uma ferramenta de IA geraria o plano para qualquer tema, e o professor sempre revisaria e ajustaria antes de usar.</div>
+</section>
+
+<section id="s2" hidden>
+<h2>Plano da semana</h2>
+<p class="sub" id="sub2"></p>
+<div id="plan"></div>
+<div id="tut2"></div>
+<button class="btn" data-go="3">Revisar e ajustar →</button>
+</section>
+
+<section id="s3" hidden>
+<h2>Revisar e ajustar</h2>
+<p class="sub">Edite títulos, objetivos, tempo e passos (um passo por linha) ou remova um ano.</p>
+<div id="edit"></div>
+<button class="btn alt" data-go="2">← Voltar</button><button class="btn" data-go="4">Exportar →</button>
+</section>
+
+<section id="s4" hidden>
+<h2 id="h4">Plano pronto</h2>
+<p class="sub noprint">Use offline: imprima ou salve em PDF e leve para a sala.</p>
+<div id="final"></div>
+<div id="tut4"></div>
+<div class="noprint">
+<button class="btn alt" data-go="3">← Ajustar</button><button class="btn" id="print">🖨️ Imprimir ou salvar PDF</button><button class="btn alt" id="copy" style="margin-left:8px">Copiar texto</button>
+<div id="toast" role="status"></div>
+<div class="note">Checklist offline: ☐ imprimir o plano  ☐ separar o material de cada ano  ☐ combinar as duplas de tutoria</div>
+</div>
+</section>
+</div>
+<script>
+var TH={
+ciencias:{d:"Ciências",t:"Rios da Amazônia: o caminho da água",a:{
+1:{t:"Desenhe o rio",o:"Reconhecer elementos do rio: água, peixes, canoas e plantas.",s:["Conversem: o que vemos no rio perto de casa?","Desenhe o rio com pelo menos 3 elementos.","Mostre o desenho a um colega e conte o que desenhou."],m:25,mat:"Papel e lápis de cor"},
+2:{t:"Quem vive no rio?",o:"Separar seres vivos do rio em animais e plantas e dizer onde vivem.",s:["Liste 5 seres vivos que existem no rio.","Separe-os em uma tabela de animais e plantas.","Escolha um deles e conte onde vive e do que se alimenta."],m:30,mat:"Caderno e fichas com nomes"},
+3:{t:"Cheia e vazante",o:"Entender que o nível do rio muda ao longo do ano.",s:["Leia o quadro com o nível do rio em 4 meses.","Desenhe um gráfico de barras simples.","Responda: em que mês o rio está mais cheio?"],m:35,mat:"Quadro impresso e régua"},
+4:{t:"O caminho da água",o:"Descrever o ciclo da água e sua relação com a floresta.",s:["Ordene os cartões: evaporação, nuvem, chuva e rio.","Explique o ciclo com as suas palavras.","Crie uma legenda mostrando o papel da floresta."],m:35,mat:"Cartões do ciclo e papel"},
+5:{t:"Rio limpo, comunidade saudável",o:"Propor ações para cuidar da água e discutir o impacto do lixo.",s:["Liste causas e efeitos do lixo no rio da comunidade.","Crie um cartaz com 3 ações de cuidado.","Apresente o cartaz à turma em 1 minuto."],m:40,mat:"Cartolina e canetas"}}},
+mat:{d:"Matemática",t:"Frutas da Amazônia: contar, medir e repartir",a:{
+1:{t:"Contando frutas",o:"Contar até 20 e agrupar objetos de 2 em 2.",s:["Separe 10 sementes ou tampinhas.","Agrupe de 2 em 2 e conte os grupos.","Diga quantas sobraram."],m:25,mat:"Sementes ou tampinhas"},
+2:{t:"Cestas da feira",o:"Somar e subtrair quantidades até 100.",s:["Desenhe duas cestas com frutas e escreva quantas há em cada.","Some as duas cestas.","Retire 5 frutas e diga quantas ficam."],m:30,mat:"Caderno e lápis de cor"},
+3:{t:"Dividir o cacho",o:"Repartir em partes iguais e registrar a conta.",s:["Reparta 24 frutas em 4 cestas iguais.","Registre a divisão em uma conta.","Invente outro problema de repartir."],m:35,mat:"Fichas de frutas"},
+4:{t:"Preço do quilo",o:"Resolver problemas com dinheiro e medidas de massa.",s:["Leia a tabela de preços por quilo.","Calcule o preço de 3 kg.","Compare duas ofertas e escolha a melhor."],m:35,mat:"Tabela impressa"},
+5:{t:"Quanto rende a safra?",o:"Ler tabelas e representar frações de um total.",s:["Leia a tabela da safra por mês.","Pinte 1/4 e 1/2 do total em uma barra.","Decida quanto guardar e quanto vender."],m:40,mat:"Tabela impressa e papel quadriculado"}}},
+port:{d:"Língua Portuguesa",t:"Histórias e palavras da comunidade ribeirinha",a:{
+1:{t:"Meu nome e o rio",o:"Reconhecer letras e escrever o próprio nome.",s:["Escreva seu nome no papel.","Procure no cartaz palavras do rio com as mesmas letras.","Desenhe uma delas."],m:25,mat:"Papel e cartaz de palavras"},
+2:{t:"Palavras do rio",o:"Separar palavras em sílabas.",s:["Ouça: canoa, peixe, remo, açaí.","Bata palmas para cada sílaba.","Escreva duas palavras separando as sílabas."],m:30,mat:"Caderno"},
+3:{t:"Frases da pescaria",o:"Escrever frases completas, com letra maiúscula e ponto final.",s:["Escolha uma figura de pescaria.","Escreva uma frase sobre ela.","Troque com um colega para conferir a pontuação."],m:35,mat:"Figuras e caderno"},
+4:{t:"Conte uma lenda",o:"Recontar uma história com começo, meio e fim.",s:["Escute uma lenda da comunidade.","Marque o começo, o meio e o fim.","Reescreva com as suas palavras."],m:35,mat:"Folha de roteiro"},
+5:{t:"Entrevista com um morador",o:"Planejar perguntas e escrever um relato.",s:["Escreva 5 perguntas sobre a vida na comunidade.","Entreviste um adulto ou colega.","Escreva um texto curto contando o que descobriu."],m:40,mat:"Caderno e roteiro de perguntas"}}}
+};
+var st={anos:[1,2,3,4,5],plan:null,ready:false,th:"ciencias"};
+function $(s){return document.querySelector(s)}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function go(n){
+ for(var i=1;i<=4;i++){$("#s"+i).hidden=(i!==n)}
+ document.querySelectorAll("nav button").forEach(function(b){var k=+b.dataset.s;b.disabled=(k>1&&!st.ready);if(k===n){b.setAttribute("aria-current","step")}else{b.removeAttribute("aria-current")}});
+ if(n===2)drawPlan();if(n===3)drawEdit();if(n===4)drawFinal();
+ window.scrollTo(0,0);
+}
+function drawChips(){
+ $("#chips").innerHTML=[1,2,3,4,5].map(function(y){return '<button class="chip" data-y="'+y+'" aria-pressed="'+(st.anos.indexOf(y)>-1)+'">'+y+'º ano</button>'}).join("");
+ $("#gen").disabled=st.anos.length===0;
+}
+$("#chips").addEventListener("click",function(e){
+ var b=e.target.closest(".chip");if(!b)return;var y=+b.dataset.y,i=st.anos.indexOf(y);
+ if(i>-1)st.anos.splice(i,1);else st.anos.push(y);st.anos.sort();drawChips();
+});
+$("#th").addEventListener("change",function(){st.th=this.value;var t=TH[st.th];$("#disc").value=t.d;$("#tema").value=t.t});
+$("#gen").addEventListener("click",function(){
+ st.plan={};st.anos.forEach(function(y){var d=TH[st.th].a[y];st.plan[y]={t:d.t,o:d.o,s:d.s.slice(),m:d.m,mat:d.mat}});
+ st.ready=true;go(2);
+});
+function card(y,p){
+ return '<article class="card"><div class="top"><span class="badge">'+y+'º ano</span><span>'+esc(p.m)+' min</span></div><h3>'+esc(p.t)+'</h3><p><b>Objetivo:</b> '+esc(p.o)+'</p><ol>'+p.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol><p class="mat">Material: '+esc(p.mat)+'</p></article>';
+}
+function years(){return Object.keys(st.plan).map(Number).sort()}
+function tut(){
+ var ys=years();if(ys.length<2)return "";
+ var a=ys.slice(),lines=[];
+ while(a.length>1){var lo=a.shift(),hi=a.pop();lines.push("O "+hi+"º ano apoia o "+lo+"º ano: lê as instruções em voz alta e pergunta “o que você já fez?”.")}
+ if(a.length===1)lines.push("O "+a[0]+"º ano lidera o grupo de conferência: confere se todos terminaram.");
+ return '<article class="card tut"><h3>Ficha de tutoria entre pares</h3><p>Enquanto o professor atende um grupo, os alunos se ajudam:</p><ul>'+lines.map(function(l){return "<li>"+l+"</li>"}).join("")+'</ul></article>';
+}
+function drawPlan(){
+ var ys=years();
+ $("#sub2").textContent=$("#disc").value+" · "+$("#tema").value+" · "+ys.length+" ano(s) na mesma sala";
+ $("#plan").innerHTML=ys.map(function(y){return card(y,st.plan[y])}).join("");
+ $("#tut2").innerHTML=tut();
+}
+function drawEdit(){
+ var ys=years();
+ $("#edit").innerHTML=ys.map(function(y){var p=st.plan[y];
+  return '<article class="card" data-y="'+y+'"><div class="top"><span class="badge">'+y+'º ano</span><button class="rm" data-rm="'+y+'">Remover ✕</button></div>'
+  +'<div class="row"><div><label>Título</label><input data-f="t" value="'+esc(p.t)+'"></div><div class="sm"><label>Minutos</label><input data-f="m" type="number" min="5" max="90" value="'+esc(p.m)+'"></div></div>'
+  +'<label>Objetivo</label><textarea data-f="o">'+esc(p.o)+'</textarea>'
+  +'<label>Passos (um por linha)</label><textarea data-f="s">'+esc(p.s.join("\n"))+'</textarea></article>';}).join("");
+}
+$("#edit").addEventListener("input",function(e){
+ var c=e.target.closest(".card"),f=e.target.dataset.f;if(!c||!f)return;var p=st.plan[+c.dataset.y];
+ p[f]=(f==="s")?e.target.value.split("\n").filter(function(x){return x.trim()}):e.target.value;
+});
+$("#edit").addEventListener("click",function(e){
+ var b=e.target.closest("[data-rm]");if(!b)return;
+ if(years().length<=1){return}
+ delete st.plan[+b.dataset.rm];drawEdit();
+});
+function drawFinal(){
+ var ys=years();
+ $("#h4").textContent="Plano pronto: "+$("#tema").value;
+ $("#final").innerHTML=ys.map(function(y){return card(y,st.plan[y])}).join("");
+ $("#tut4").innerHTML=tut();
+}
+function plainText(){
+ var ys=years(),t="PLANO DA SEMANA - "+$("#disc").value+": "+$("#tema").value+"\n\n";
+ ys.forEach(function(y){var p=st.plan[y];t+=y+"º ANO - "+p.t+" ("+p.m+" min)\nObjetivo: "+p.o+"\n"+p.s.map(function(x,i){return (i+1)+". "+x}).join("\n")+"\nMaterial: "+p.mat+"\n\n"});
+ return t;
+}
+function toast(m){$("#toast").textContent=m}
+$("#print").addEventListener("click",function(){try{window.print()}catch(e){toast("Não foi possível abrir a impressão aqui. Use o menu do navegador.")}});
+$("#copy").addEventListener("click",function(){
+ var t=plainText();
+ function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);toast(ok?"Texto copiado!":"Não foi possível copiar aqui.")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Texto copiado!")},fb)}else{fb()}
+});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
+document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){go(+b.dataset.s)})});
+drawChips();go(1);
+</script>
+</body>
+</html>
